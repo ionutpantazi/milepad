@@ -1,5 +1,11 @@
 <resources>
     <string name="app_name">Milepad</string>
-    <string name="tracking_channel_name">Automatic mileage tracking</string>
-    <string name="tracking_notification">Your trip is being tracked. Tap Stop in Milepad when you arrive.</string>
+    <string name="tracking_channel_name">GPS route tracking</string>
+    <string name="tracking_notification">Starting GPS</string>
+    <string name="tracking_detecting">Watching for driving at %1$s</string>
+    <string name="tracking_auto_route">Recording automatic GPS route</string>
+    <string name="tracking_manual_route">Recording manual GPS route</string>
+    <string name="tracking_uploading">Uploading completed routes</string>
+    <string name="tracking_end">End tracking</string>
+    <string name="tracking_preview">Showing your current position. Trip not started.</string>
 </resources>

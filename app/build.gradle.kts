@@ -18,6 +18,9 @@ fun configuredValue(propertyName: String, environmentName: String): String =
 fun String.asBuildConfigString(): String =
     "\"${replace("\\", "\\\\").replace("\"", "\\\"")}\""
 
+val mapboxAccessToken = configuredValue("milepad.mapbox.accessToken", "MILEPAD_MAPBOX_ACCESS_TOKEN")
+require(!mapboxAccessToken.startsWith("sk.")) { "Use a public Mapbox token; secret tokens must not be bundled in Android." }
+
 android {
     namespace = "com.example.milepad"
     compileSdk {
@@ -46,6 +49,11 @@ android {
             "String",
             "FIREBASE_PROJECT_ID",
             configuredValue("milepad.firebase.projectId", "MILEPAD_FIREBASE_PROJECT_ID").asBuildConfigString()
+        )
+        buildConfigField(
+            "String",
+            "MAPBOX_ACCESS_TOKEN",
+            mapboxAccessToken.asBuildConfigString()
         )
         buildConfigField(
             "String",
@@ -86,6 +94,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.play.services)
+    implementation(libs.androidx.work.runtime)
+    implementation(libs.play.services.location)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
