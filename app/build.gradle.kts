@@ -1,7 +1,22 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+val localProperties = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
+}
+
+fun configuredValue(propertyName: String, environmentName: String): String =
+    localProperties.getProperty(propertyName)
+        ?: providers.gradleProperty(environmentName).orNull
+        ?: System.getenv(environmentName)
+        ?: ""
+
+fun String.asBuildConfigString(): String =
+    "\"${replace("\\", "\\\\").replace("\"", "\\\"")}\""
 
 android {
     namespace = "com.example.milepad"
@@ -17,6 +32,27 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField(
+            "String",
+            "FIREBASE_API_KEY",
+            configuredValue("milepad.firebase.apiKey", "MILEPAD_FIREBASE_API_KEY").asBuildConfigString()
+        )
+        buildConfigField(
+            "String",
+            "FIREBASE_APPLICATION_ID",
+            configuredValue("milepad.firebase.applicationId", "MILEPAD_FIREBASE_APPLICATION_ID").asBuildConfigString()
+        )
+        buildConfigField(
+            "String",
+            "FIREBASE_PROJECT_ID",
+            configuredValue("milepad.firebase.projectId", "MILEPAD_FIREBASE_PROJECT_ID").asBuildConfigString()
+        )
+        buildConfigField(
+            "String",
+            "BACKEND_BASE_URL",
+            (configuredValue("milepad.backend.baseUrl", "MILEPAD_BACKEND_BASE_URL")
+                .ifBlank { "http://10.0.2.2:3000/api/" }).asBuildConfigString()
+        )
     }
 
     buildTypes {
@@ -33,10 +69,13 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
 dependencies {
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
@@ -45,6 +84,8 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.coroutines.play.services)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

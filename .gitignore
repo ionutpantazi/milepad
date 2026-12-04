@@ -13,6 +13,12 @@
 /captures
 .externalNativeBuild
 .cxx
-local.properties
 *.apk
 *.aab
+node_modules/
+package-lock.json
+.env
+.env.*
+!.env.example
+backend/google-services.json
+backend/milepad.json

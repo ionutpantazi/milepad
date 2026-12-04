@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Milepad</string>
+    <string name="tracking_channel_name">Automatic mileage tracking</string>
+    <string name="tracking_notification">Your trip is being tracked. Tap Stop in Milepad when you arrive.</string>
 </resources>
